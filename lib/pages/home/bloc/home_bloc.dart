@@ -1,13 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../mock/cinemas_data.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../../data/cinema_repository.dart';
 import '../../../models/cinema.dart';
 
 part 'home_event.dart';
 part 'home_state.dart';
 
+@injectable
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
-  HomeBloc() : super(const HomeInitial()) {
+  final CinemaRepository _repository;
+
+  HomeBloc(this._repository) : super(const HomeInitial()) {
     on<LoadHomeEvent>(_onLoadHome);
   }
 
@@ -18,15 +23,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(const HomeLoading());
 
     try {
-      await Future.delayed(
-        const Duration(milliseconds: 500),
-      );
-
+      final List<Cinema> cinemas = await _repository.fetchCinemas();
       emit(HomeLoaded(cinemas));
     } catch (e) {
-      emit(
-        const HomeError('Не удалось загрузить данные'),
-      );
+      debugPrint('Ошибка загрузки кинотеатров: $e');
+      emit(const HomeError('Не удалось загрузить данные'));
     }
   }
 }

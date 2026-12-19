@@ -7,8 +7,10 @@ import 'pages/register_page.dart';
 import 'pages/home_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/home/bloc/home_bloc.dart';
+import 'di/di.dart';
 
 void main() {
+  setupDI();
   runApp(const MyApp());
 }
 
@@ -26,7 +28,7 @@ class MyApp extends StatelessWidget {
         Routes.login: (context) => const LoginPage(),
         Routes.register: (context) => const RegisterPage(),
         Routes.home: (context) => BlocProvider(
-          create: (context) => HomeBloc()
+          create: (context) => getIt<HomeBloc>()
             ..add(const LoadHomeEvent()),
           child: const HomePage(),
         ),
